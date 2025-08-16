@@ -1,0 +1,134 @@
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import confetti from "canvas-confetti";
+
+const messages = [
+  "Nina – du är världens bästa mamma! 💖",
+  "Vi älskar dig mer än allt! 🌟",
+  "Du är så het att solen blir avundsjuk! 🔥",
+  "Tack för all kärlek du ger varje dag 💕",
+  "Du gör vår familj hel – vi är så lyckliga med dig! 🌈",
+  "Din styrka och värme gör världen vackrare 🌍✨",
+  "Nina, du är magisk – glöm aldrig det! 🦋"
+];
+
+const animations = [
+  { initial: { scale: 0 }, animate: { scale: 1 }, exit: { scale: 0 } },
+  { initial: { opacity: 0, y: -100 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: 100 } },
+  { initial: { rotate: -180, opacity: 0 }, animate: { rotate: 0, opacity: 1 }, exit: { rotate: 180, opacity: 0 } },
+  { initial: { x: -200, opacity: 0 }, animate: { x: 0, opacity: 1 }, exit: { x: 200, opacity: 0 } }
+];
+
+// Några bilder som bakgrunder eller dekorationer
+const backgrounds = [
+  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1920&q=80", // solnedgång
+  "https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?auto=format&fit=crop&w=1920&q=80", // blommor
+  "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1920&q=80", // färgglada ballonger
+  "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80"  // glitter
+];
+
+const decorations = [
+  "https://cdn-icons-png.flaticon.com/512/833/833472.png", // hjärta
+  "https://cdn-icons-png.flaticon.com/512/616/616408.png", // stjärna
+  "https://cdn-icons-png.flaticon.com/512/616/616408.png", // stjärna igen
+];
+
+export default function App() {
+  const [message, setMessage] = useState("");
+  const [anim, setAnim] = useState(animations[0]);
+  const [bg, setBg] = useState(backgrounds[0]);
+
+  useEffect(() => {
+    newMessage();
+    startHeartsRain();
+  }, []);
+
+  function newMessage() {
+    const msg = messages[Math.floor(Math.random() * messages.length)];
+    setMessage(msg);
+    setAnim(animations[Math.floor(Math.random() * animations.length)]);
+    setBg(backgrounds[Math.floor(Math.random() * backgrounds.length)]);
+
+    confetti({
+      particleCount: 150,
+      spread: 100,
+      origin: { y: 0.6 }
+    });
+  }
+
+  function startHeartsRain() {
+    const container = document.createElement("div");
+    container.className = "fixed inset-0 pointer-events-none overflow-hidden z-0";
+    document.body.appendChild(container);
+
+    setInterval(() => {
+      const heart = document.createElement("div");
+      heart.innerText = Math.random() > 0.5 ? "💖" : "✨";
+      heart.style.position = "absolute";
+      heart.style.fontSize = Math.random() * 24 + 20 + "px";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.top = "-50px";
+      heart.style.animation = `fall ${5 + Math.random() * 5}s linear forwards`;
+      container.appendChild(heart);
+
+      setTimeout(() => heart.remove(), 10000);
+    }, 500);
+  }
+
+  return (
+    <div
+      className="min-h-screen flex flex-col items-center justify-center text-white p-6 relative"
+      style={{
+        backgroundImage: `url(${bg})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center"
+      }}
+    >
+      {/* Mörk overlay för läsbar text */}
+      <div className="absolute inset-0 bg-black bg-opacity-40"></div>
+
+      <style>{`
+        @keyframes fall {
+          0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+          100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+      `}</style>
+
+      <div className="relative z-10 flex flex-col items-center">
+        <AnimatePresence mode="wait">
+          <motion.h1
+            key={message}
+            initial={anim.initial}
+            animate={anim.animate}
+            exit={anim.exit}
+            transition={{ duration: 1 }}
+            className="text-4xl md:text-6xl font-bold text-center drop-shadow-xl"
+          >
+            {message}
+          </motion.h1>
+        </AnimatePresence>
+
+        <div className="flex gap-6 mt-6">
+          {decorations.map((url, i) => (
+            <motion.img
+              key={i}
+              src={url}
+              alt="deco"
+              className="w-12 h-12"
+              initial={{ scale: 0 }}
+              animate={{ scale: 1, rotate: 360 }}
+              transition={{ duration: 2, repeat: Infinity, repeatType: "reverse" }}
+            />
+          ))}
+        </div>
+
+        <button
+          onClick={newMessage}
+          className="mt-10 px-6 py-3 bg-white text-pink-600 font-bold rounded-2xl shadow-xl hover:scale-105 transition"
+        >
+          💌 Ge mig mer pepp!
+        </button>
+      </div>
+    </div>
+  );
+}
